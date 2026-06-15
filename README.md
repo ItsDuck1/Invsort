@@ -1,75 +1,68 @@
-# ZenithProxy Example Plugin
+# InvSort
 
-[ZenithProxy](https://github.com/rfresh2/ZenithProxy) is a Minecraft proxy and bot.
+[![Plugin Build](https://github.com/ItsDuck1/Invsort/actions/workflows/build.yml/badge.svg)](https://github.com/ItsDuck1/Invsort/actions/workflows/build.yml)
 
-This repository is an example core plugin for ZenithProxy, allowing you to add custom modules and commands.
+A [ZenithProxy](https://github.com/rfresh2/ZenithProxy) plugin that automatically keeps your bot's inventory sorted into a layout you define, and throws away anything that doesn't belong.
 
-## Installing Plugins
+## What it does
 
-Plugins are only supported on the `java` ZenithProxy release channel (i.e. not `linux`).
+Save your current inventory arrangement as a "layout" with one command. From then on, InvSort continuously:
 
-Place plugin jars in the `plugins` folder inside the same folder as the ZenithProxy launcher.
+- **Sorts** items back into their saved slots whenever they end up in the wrong place
+- **Throws away** items that aren't part of the layout, or surplus copies beyond what the layout calls for
+- **Throws away** any item on a configurable blacklist, regardless of layout
 
-Restart ZenithProxy to load plugins. Loading plugins after launch or hot reloading is not supported.
+It works on the main inventory, hotbar, and offhand (slots 9–45). Only one inventory action is performed per tick (configurable delay), so it behaves like a careful player tidying up rather than instantly shuffling everything.
 
-## Creating Plugins
+If `rotation` is enabled, the bot turns to face a configured direction before dropping items (so trash lands away from the bot, e.g. into a discard hole) and turns back afterward.
 
-Use this repository as a template to create your own plugin repository.
+## Commands
 
-### Plugin Structure
+All commands are under `invsort`:
 
-Each plugin needs a main class that implements `ZenithProxyPlugin` and is annotated with `@Plugin`.
+| Command | Description |
+|---|---|
+| `invsort on` / `off` | Enable or disable the module |
+| `invsort save` | Save the current inventory as the target layout |
+| `invsort clear` | Clear the saved layout |
+| `invsort show` | Show the saved layout, slot by slot |
+| `invsort blacklist add <item>` | Add an item to the blacklist (always thrown away) |
+| `invsort blacklist del <item>` | Remove an item from the blacklist |
+| `invsort blacklist addAll <item1>,<item2>,...` | Add multiple items at once |
+| `invsort blacklist list` | List blacklisted items |
+| `invsort blacklist clear` | Clear the blacklist |
+| `invsort delay <ticks>` | Set the delay between inventory actions |
+| `invsort dropStack on` / `off` | Drop the whole stack vs. one item at a time |
+| `invsort rotation on` / `off` | Enable/disable turning before throwing items |
+| `invsort rotation sync` | Set the throw rotation to the bot's current facing direction |
+| `invsort rotation <yaw> <pitch>` | Manually set the throw rotation |
 
-Plugin metadata like its unique id, version, and supported MC versions is defined in the `@Plugin` annotation.
+## Setup
 
-[See example](https://github.com/rfresh2/ZenithProxyExamplePlugin/blob/1.21.4/src/main/java/org/example/ExamplePlugin.java)
+1. Stand somewhere safe with your inventory arranged the way you want it kept
+2. Run `invsort save` to capture that layout
+3. (Optional) Set up a discard spot, face it, and run `invsort rotation sync`
+4. (Optional) Add junk items you never want with `invsort blacklist add <item>`
+5. Run `invsort on`
 
-### Plugin API
+## Installation
 
-The `ZenithProxyPlugin` interface requires you to implement an `onLoad` method.
+Plugins are only supported on the `java` ZenithProxy release channel (not `linux`).
 
-This method provides a `PluginAPI` object that you can use to register modules, commands, and config files.
+1. Download the latest `InvSort` jar from [Releases](https://github.com/ItsDuck1/Invsort/releases)
+2. Place it in the `plugins` folder alongside the ZenithProxy launcher
+3. Restart ZenithProxy
 
-`Module` and `Command` classes are implemented the same as in the ZenithProxy source code.
+## Building from source
 
-I recommend looking at existing modules, commands, and plugins for examples.
+```
+./gradlew build
+```
 
-* [Module](https://github.com/rfresh2/ZenithProxy/tree/1.21.4/src/main/java/com/zenith/module)
-* [Command](https://github.com/rfresh2/ZenithProxy/tree/1.21.4/src/main/java/com/zenith/command)
-* Plugins
-  * [ZenithProxyVillagerTrader](https://github.com/rfresh2/ZenithProxyVillagerTrader)
-  * [ZenithProxyWebAPI](https://github.com/rfresh2/ZenithProxyWebAPI)
-  * [ZenithProxyChatControl](https://github.com/rfresh2/ZenithProxyChatControl)
-  * More in [my discord server](https://discord.com/channels/1127460556710883391/1369081651564515358)
+The built jar will be in `build/libs`.
 
-### JavaDocs
+To run ZenithProxy locally with the plugin loaded:
 
-https://maven.2b2t.vc/javadoc/releases/com/zenith/ZenithProxy/1.21.4-SNAPSHOT
-
-### Building Plugins
-
-Execute the Gradle `build` task: `./gradlew build` - or double-click the task in Intellij
-
-The built plugin jar will be in the `build/libs` directory.
-
-### Testing Plugins
-
-Execute the `run` task: `./gradlew run` - or double-click the task in Intellij
-
-This will run ZenithProxy with your plugin loaded in the `run` directory.
-
-### New Plugin Checklist
-
-1. Edit `gradle.properties`:
-   - `plugin_name` - Name of your plugin, shown to users and in the plugin jar file name (e.g. `ExamplePlugin`)
-   - `plugin_id` - Unique identifier for your plugin (e.g. `example-plugin`)
-     - Must start with a lowercase letter and contain only lowercase letters, numbers, or dashes (`-`)
-   - `mc` - MC version of ZenithProxy your plugin is compiled for (e.g. `1.21.4`)
-   - `maven_group` - Java package for your project (e.g. `com.github.rfresh2`)
-1. Move files to your new corresponding package / maven group:
-   - Example: `src/main/java/org/example` -> `src/main/java/com/github/rfresh2`
-   - First create the new package in `src/main/java`. Then click and drag original subpackages/classes to your new one
-   - Do this with Intellij to avoid manually editing all the source files
-   - You must also create and move package folders for the `src/main/templates` folder
-1. Edit `ExamplePlugin.java`, or remove it and create a new main class
-   - Make sure to update the `@Plugin` annotation
+```
+./gradlew run
+```
